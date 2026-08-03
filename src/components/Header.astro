@@ -1,0 +1,308 @@
+---
+/**
+ * The Lucille "centered_menu" header: logo in the middle, three menu items
+ * either side, sticky at 90px. Below 980px it swaps to the mobile bar — logo
+ * centered, hamburger right, social icons left — with a slide-down panel.
+ */
+import Icon from './Icon.astro';
+import { nav, social } from '../data/site';
+
+const path = Astro.url.pathname;
+const isCurrent = (href: string) => path === href;
+
+const left = nav.slice(0, 3);
+const right = nav.slice(3);
+---
+
+<header id="page-header">
+  <!-- Desktop -->
+  <div class="bar bar--wide">
+    <nav class="menu menu--left" aria-label="Navegación principal">
+      <ul>
+        {
+          left.map((item) => (
+            <li>
+              <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <a class="logo" href="/" aria-label="Ampersan — inicio">
+      <img src="/img/logo.webp" alt="Ampersan" width="536" height="90" />
+    </a>
+
+    <nav class="menu menu--right" aria-label="Navegación principal (continuación)">
+      <ul>
+        {
+          right.map((item) => (
+            <li>
+              <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </div>
+
+  <!-- Mobile -->
+  <div class="bar bar--mobile">
+    <div class="mobile-social">
+      {
+        social.map((s) => (
+          <a href={s.url} target="_blank" rel="noopener noreferrer" aria-label={s.name}>
+            <Icon name={s.icon} size={15} />
+          </a>
+        ))
+      }
+    </div>
+
+    <a class="logo logo--mobile" href="/" aria-label="Ampersan — inicio">
+      <img src="/img/logo.webp" alt="Ampersan" width="536" height="90" />
+    </a>
+
+    <button
+      type="button"
+      class="hamburger"
+      aria-label="Abrir menú"
+      aria-expanded="false"
+      aria-controls="mobile-nav"
+    >
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+
+  <div class="mobile-nav" id="mobile-nav" hidden>
+    <nav aria-label="Navegación móvil">
+      <ul>
+        {
+          nav.map((item) => (
+            <li>
+              <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<style>
+  #page-header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 500;
+  }
+
+  .bar {
+    background-color: var(--bg-header);
+    height: var(--header-h);
+    padding: 0 30px;
+  }
+
+  /* ------------------------------------------------------------- desktop */
+
+  .bar--wide {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+  }
+
+  .menu {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .menu ul {
+    display: flex;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .menu--left ul {
+    justify-content: flex-start;
+  }
+
+  .menu--right ul {
+    justify-content: flex-end;
+  }
+
+  .menu a {
+    display: block;
+    padding: 0 18px;
+    font-family: var(--font-body);
+    font-size: 12px;
+    font-weight: 300;
+    line-height: var(--header-h);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--menu);
+    white-space: nowrap;
+  }
+
+  .menu a:hover {
+    color: var(--vibrant);
+  }
+
+  .menu a[aria-current='page'] {
+    color: var(--menu-current);
+  }
+
+  .logo {
+    flex: 0 0 auto;
+    display: block;
+    line-height: 0;
+  }
+
+  .logo img {
+    display: block;
+    height: var(--header-h);
+    width: auto;
+    max-width: 100%;
+  }
+
+  /* -------------------------------------------------------------- mobile */
+
+  .bar--mobile {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 0 15px;
+  }
+
+  .mobile-social {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex: 0 0 auto;
+  }
+
+  .mobile-social a {
+    color: var(--menu);
+    line-height: 0;
+  }
+
+  .mobile-social a:hover {
+    color: var(--vibrant);
+  }
+
+  .logo--mobile img {
+    height: 56px;
+  }
+
+  .hamburger {
+    flex: 0 0 auto;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .hamburger span {
+    display: block;
+    height: 2px;
+    width: 100%;
+    background-color: #fff;
+    transition: transform 0.3s ease, opacity 0.2s ease;
+  }
+
+  .hamburger[aria-expanded='true'] span:nth-child(1) {
+    transform: translateY(8px) rotate(45deg);
+  }
+
+  .hamburger[aria-expanded='true'] span:nth-child(2) {
+    opacity: 0;
+  }
+
+  .hamburger[aria-expanded='true'] span:nth-child(3) {
+    transform: translateY(-8px) rotate(-45deg);
+  }
+
+  .mobile-nav {
+    background-color: var(--bg-header);
+    overflow: hidden;
+  }
+
+  .mobile-nav[hidden] {
+    display: none;
+  }
+
+  .mobile-nav ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .mobile-nav li {
+    border-bottom: 1px solid #1c1c1c;
+  }
+
+  .mobile-nav a {
+    display: block;
+    padding: 14px 15px;
+    font-size: 12px;
+    font-weight: 300;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--menu);
+  }
+
+  .mobile-nav a[aria-current='page'] {
+    color: var(--menu-current);
+  }
+
+  /*
+   * The theme flipped to the mobile bar at 980px, where the six menu items plus
+   * the 536px logo stop fitting on one line.
+   */
+  @media only screen and (max-width: 979px) {
+    .bar--wide {
+      display: none;
+    }
+
+    .bar--mobile {
+      display: flex;
+    }
+  }
+
+  @media only screen and (max-width: 480px) {
+    /* Matches the theme: the social row is dropped on the narrowest screens. */
+    .mobile-social {
+      display: none;
+    }
+
+    .logo--mobile img {
+      height: 48px;
+    }
+  }
+</style>
+
+<script>
+  const button = document.querySelector<HTMLButtonElement>('.hamburger');
+  const panel = document.querySelector<HTMLElement>('#mobile-nav');
+
+  button?.addEventListener('click', () => {
+    const open = button.getAttribute('aria-expanded') === 'true';
+    button.setAttribute('aria-expanded', String(!open));
+    button.setAttribute('aria-label', open ? 'Abrir menú' : 'Cerrar menú');
+    if (panel) panel.hidden = open;
+  });
+</script>

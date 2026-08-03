@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.astro/
+.DS_Store
+*.log
+
+# The original WordPress install: 2.6 GB of PHP, a 1.2 GB cgi-bin.zip and a
+# 273 MB error_log. Kept locally as the source for scripts/build-images.mjs,
+# never committed.
+public_html/
+.compare/
+
+# Machine-local Claude Code permission grants.
+.claude/settings.local.json

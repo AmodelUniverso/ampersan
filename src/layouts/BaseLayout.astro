@@ -1,0 +1,97 @@
+---
+/*
+ * Latin subsets only. The site is Spanish; pulling the full @fontsource files
+ * would add Cyrillic, Greek and Vietnamese @font-face blocks that no visitor
+ * here will ever match. Italic comes from Open Sans 400 (album credits) — the
+ * rest of the page never slants.
+ */
+import '@fontsource/oswald/latin-300.css';
+import '@fontsource/oswald/latin-400.css';
+import '@fontsource/oswald/latin-ext-400.css';
+import '@fontsource/oswald/latin-700.css';
+import '@fontsource/open-sans/latin-300.css';
+import '@fontsource/open-sans/latin-400.css';
+import '@fontsource/open-sans/latin-ext-400.css';
+import '@fontsource/open-sans/latin-400-italic.css';
+import '@fontsource/open-sans/latin-600.css';
+import '@fontsource/open-sans/latin-700.css';
+import '../styles/global.css';
+
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { site } from '../data/site';
+
+interface Props {
+  title: string;
+  description?: string;
+  /** Path under /img (no extension) used for the social preview card. */
+  ogImage?: string;
+  /** Extra JSON-LD to drop into <head>. */
+  schema?: object;
+}
+
+const { title, description = site.description, ogImage, schema } = Astro.props;
+
+const canonical = new URL(Astro.url.pathname, site.url).href;
+const fullTitle = title === site.name ? site.name : `${title} – ${site.name}`;
+const ogUrl = new URL(ogImage ? `/img/${ogImage}.webp` : '/icon-512.png', site.url).href;
+---
+
+<!doctype html>
+<html lang={site.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+
+    <link rel="icon" href="/icon-32.png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/icon-180.png" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogUrl} />
+    <meta property="og:locale" content="es_MX" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="sitemap" href="/sitemap-index.xml" />
+
+    {schema && <script type="application/ld+json" set:html={JSON.stringify(schema)} />}
+  </head>
+
+  <body>
+    <a class="skip" href="#main">Saltar al contenido</a>
+    <Header />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer />
+
+    <style is:global>
+      /*
+       * No padding under the fixed header: on the old site it floated over the
+       * page, and every inner page's title bar already carries 140-200px of
+       * top padding to clear it. The homepage tucks its first video underneath
+       * the bar the same way.
+       */
+
+      .skip {
+        position: absolute;
+        left: -9999px;
+        top: 0;
+        z-index: 1000;
+        background: var(--vibrant);
+        color: #fff;
+        padding: 10px 16px;
+      }
+
+      .skip:focus {
+        left: 0;
+      }
+    </style>
+  </body>
+</html>

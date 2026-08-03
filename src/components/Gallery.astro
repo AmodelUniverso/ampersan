@@ -1,0 +1,274 @@
+---
+/**
+ * Masonry photo grid plus lightbox, replacing lightbox2 + jQuery +
+ * justifiedGallery. Uses CSS columns for the grid and a native <dialog> for
+ * the viewer, so the whole thing costs about 60 lines of script.
+ */
+import { dimensions } from '../data/image-dimensions';
+
+interface Props {
+  /** Photos live at /img/gallery/<album>/1..count. */
+  album: string;
+  count: number;
+  title: string;
+}
+
+const { album, count, title } = Astro.props;
+
+const photos = Array.from({ length: count }, (_, i) => {
+  const name = `gallery/${album}/${i + 1}`;
+  const entry = (dimensions as Record<string, { w: number; h: number; widths: readonly number[] }>)[name];
+  if (!entry) throw new Error(`Missing image ${name} — run "npm run images".`);
+  const large = entry.widths[entry.widths.length - 1];
+  const small = entry.widths[0];
+  return {
+    name,
+    index: i,
+    thumbAvif: entry.widths.map((w) => `/img/${name}-${w}.avif ${w}w`).join(', '),
+    thumbWebp: entry.widths.map((w) => `/img/${name}-${w}.webp ${w}w`).join(', '),
+    thumbSrc: `/img/${name}-${small}.webp`,
+    fullAvif: `/img/${name}-${large}.avif`,
+    fullWebp: `/img/${name}-${large}.webp`,
+    w: entry.w,
+    h: entry.h,
+  };
+});
+---
+
+<div class="masonry">
+  {
+    photos.map((p) => (
+      <button
+        type="button"
+        class="brick"
+        data-index={p.index}
+        data-avif={p.fullAvif}
+        data-webp={p.fullWebp}
+        aria-label={`Ampliar foto ${p.index + 1} de ${count}`}
+      >
+        <picture>
+          <source type="image/avif" srcset={p.thumbAvif} sizes="(max-width: 480px) 100vw, (max-width: 979px) 50vw, 33vw" />
+          <source type="image/webp" srcset={p.thumbWebp} sizes="(max-width: 480px) 100vw, (max-width: 979px) 50vw, 33vw" />
+          <img src={p.thumbSrc} alt={`${title} — foto ${p.index + 1}`} width={p.w} height={p.h} loading="lazy" decoding="async" />
+        </picture>
+      </button>
+    ))
+  }
+</div>
+
+<dialog class="lightbox" aria-label="Visor de fotos">
+  <button type="button" class="lightbox__close" aria-label="Cerrar">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+      <path d="M6 6l12 12M18 6L6 18"></path>
+    </svg>
+  </button>
+  <button type="button" class="lightbox__nav lightbox__nav--prev" aria-label="Foto anterior">
+    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M15 5l-7 7 7 7"></path>
+    </svg>
+  </button>
+  <picture class="lightbox__figure">
+    <source type="image/avif" />
+    <source type="image/webp" />
+    <img alt="" />
+  </picture>
+  <button type="button" class="lightbox__nav lightbox__nav--next" aria-label="Foto siguiente">
+    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M9 5l7 7-7 7"></path>
+    </svg>
+  </button>
+  <p class="lightbox__count" aria-live="polite"></p>
+</dialog>
+
+<style>
+  .masonry {
+    columns: 3;
+    column-gap: 0;
+    margin: 0;
+  }
+
+  .brick {
+    display: block;
+    width: 100%;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    line-height: 0;
+    break-inside: avoid;
+    overflow: hidden;
+  }
+
+  .brick img {
+    display: block;
+    width: 100%;
+    height: auto;
+    /* The theme dimmed thumbnails and lifted them on hover. */
+    opacity: 0.5;
+    transition: opacity 0.4s ease, transform 0.4s ease;
+  }
+
+  .brick:hover img,
+  .brick:focus-visible img {
+    opacity: 1;
+    transform: scale(1.03);
+  }
+
+  /* ---------------------------------------------------------- lightbox */
+
+  .lightbox {
+    width: 100vw;
+    max-width: 100vw;
+    height: 100dvh;
+    max-height: 100dvh;
+    padding: 0;
+    border: 0;
+    background-color: rgba(0, 0, 0, 0.94);
+    color: #fff;
+    overflow: hidden;
+  }
+
+  .lightbox::backdrop {
+    background-color: rgba(0, 0, 0, 0.9);
+  }
+
+  .lightbox:not([open]) {
+    display: none;
+  }
+
+  .lightbox[open] {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .lightbox__figure {
+    display: block;
+    max-width: 92vw;
+    max-height: 86dvh;
+  }
+
+  .lightbox__figure img {
+    display: block;
+    max-width: 92vw;
+    max-height: 86dvh;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+  }
+
+  .lightbox__close,
+  .lightbox__nav {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+    border: 0;
+    background: none;
+    color: #fff;
+    cursor: pointer;
+    opacity: 0.7;
+    transition: opacity 0.2s ease, color 0.2s ease;
+  }
+
+  .lightbox__close:hover,
+  .lightbox__nav:hover {
+    opacity: 1;
+    color: var(--vibrant);
+  }
+
+  .lightbox__close {
+    top: 16px;
+    right: 16px;
+  }
+
+  .lightbox__nav {
+    top: 50%;
+    transform: translateY(-50%);
+  }
+
+  .lightbox__nav--prev {
+    left: 8px;
+  }
+
+  .lightbox__nav--next {
+    right: 8px;
+  }
+
+  .lightbox__count {
+    position: absolute;
+    bottom: 20px;
+    left: 0;
+    right: 0;
+    margin: 0;
+    text-align: center;
+    font-family: var(--font-display);
+    font-size: 12px;
+    letter-spacing: 1px;
+    color: #aaa;
+  }
+
+  @media only screen and (max-width: 979px) {
+    .masonry {
+      columns: 2;
+    }
+  }
+
+  @media only screen and (max-width: 480px) {
+    .masonry {
+      columns: 1;
+    }
+
+    .brick img {
+      opacity: 1;
+    }
+  }
+</style>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('.lightbox');
+  const bricks = Array.from(document.querySelectorAll<HTMLButtonElement>('.brick'));
+
+  if (dialog && bricks.length) {
+    const [avifSource, webpSource] = dialog.querySelectorAll('source');
+    const img = dialog.querySelector('img')!;
+    const count = dialog.querySelector<HTMLElement>('.lightbox__count')!;
+    let current = 0;
+
+    const show = (index: number) => {
+      current = (index + bricks.length) % bricks.length;
+      const brick = bricks[current];
+      avifSource.setAttribute('srcset', brick.dataset.avif ?? '');
+      webpSource.setAttribute('srcset', brick.dataset.webp ?? '');
+      img.src = brick.dataset.webp ?? '';
+      img.alt = brick.querySelector('img')?.alt ?? '';
+      count.textContent = `${current + 1} / ${bricks.length}`;
+    };
+
+    bricks.forEach((brick, index) => {
+      brick.addEventListener('click', () => {
+        show(index);
+        dialog.showModal();
+      });
+    });
+
+    dialog.querySelector('.lightbox__close')?.addEventListener('click', () => dialog.close());
+    dialog.querySelector('.lightbox__nav--prev')?.addEventListener('click', () => show(current - 1));
+    dialog.querySelector('.lightbox__nav--next')?.addEventListener('click', () => show(current + 1));
+
+    dialog.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowRight') show(current + 1);
+      if (event.key === 'ArrowLeft') show(current - 1);
+    });
+
+    // Clicking the dark area around the photo closes, like the old lightbox.
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+
+    // Return focus to the thumbnail that opened the viewer.
+    dialog.addEventListener('close', () => bricks[current]?.focus());
+  }
+</script>

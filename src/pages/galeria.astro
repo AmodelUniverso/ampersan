@@ -1,0 +1,113 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import HeadingArea from '../components/HeadingArea.astro';
+import Picture from '../components/Picture.astro';
+import { getCollection } from 'astro:content';
+
+const galleries = (await getCollection('photoAlbums')).sort((a, b) => a.data.order - b.data.order);
+---
+
+<BaseLayout
+  title="Fotos"
+  description="Galerías de Ampersan en vivo: Teatro de la Ciudad Esperanza Iris y Festival Tierra Adentro en el Lunario del Auditorio Nacional."
+  ogImage="gallery/teatro-metropolitan-cover-960"
+>
+  <HeadingArea title="Fotos" image="heading/galeria" variant="listing" />
+
+  <div class="grid">
+    {
+      galleries.map((gallery) => (
+        <a class="brick" href={`/js_photo_albums/${gallery.slug}/`}>
+          <Picture
+            name={gallery.data.cover}
+            alt={gallery.data.title}
+            sizes="(max-width: 480px) 100vw, 33vw"
+          />
+          <span class="brick__scrim" />
+          <span class="brick__title">{gallery.data.title}</span>
+        </a>
+      ))
+    }
+  </div>
+</BaseLayout>
+
+<style>
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .brick {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    line-height: 0;
+  }
+
+  .brick :global(img) {
+    display: block;
+    width: 100%;
+    /* The theme cropped these cover thumbnails to 4:3 regardless of source. */
+    aspect-ratio: 4 / 3;
+    height: auto;
+    object-fit: cover;
+    transition: transform 0.4s ease, filter 0.4s ease;
+  }
+
+  .brick:hover :global(img),
+  .brick:focus-visible :global(img) {
+    transform: scale(1.04);
+    filter: blur(1px);
+  }
+
+  /* Flat #222 at 60%, the way the theme dimmed these covers. */
+  .brick__scrim {
+    position: absolute;
+    inset: 0;
+    background-color: #222;
+    opacity: 0.6;
+  }
+
+  .brick__title {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    padding: 50px;
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 300;
+    line-height: 1.5;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-bright);
+    transition: color 0.4s ease;
+  }
+
+  .brick:hover .brick__title,
+  .brick:focus-visible .brick__title {
+    color: var(--vibrant);
+  }
+
+  @media only screen and (max-width: 979px) {
+    .grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media only screen and (max-width: 480px) {
+    .grid {
+      grid-template-columns: 1fr;
+    }
+
+    /* The theme's masonry gave these covers a tall portrait box on phones. */
+    .brick :global(img) {
+      aspect-ratio: 5 / 6;
+    }
+
+    .brick__title {
+      padding: 25px;
+    }
+  }
+</style>

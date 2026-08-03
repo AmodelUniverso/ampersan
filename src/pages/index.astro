@@ -1,0 +1,250 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SectionTitle from '../components/SectionTitle.astro';
+import SocialRow from '../components/SocialRow.astro';
+import VideoEmbed from '../components/VideoEmbed.astro';
+import AudioPlayer from '../components/AudioPlayer.astro';
+import Picture from '../components/Picture.astro';
+import { getCollection } from 'astro:content';
+import { videos } from '../data/videos';
+import { site, social } from '../data/site';
+
+const albums = await getCollection('albums');
+const bySlug = Object.fromEntries(albums.map((a) => [a.slug, a]));
+
+/** The four videos the homepage stacked at the top, in order. */
+const heroSlugs = [
+  'ampersan-dolorosa-6-conejo',
+  'mujer-espiritu-english-subtitles',
+  'tonati-video-lyric',
+  'baquine-video-oficial',
+];
+const heroVideos = heroSlugs.map((slug) => videos.find((v) => v.slug === slug)!);
+
+/**
+ * The four "6 Conejo" singles. Each carries its own homepage blurb, which is
+ * shorter than the copy on the release page.
+ */
+const singles = [
+  {
+    slug: 'mujer-espiritu',
+    track: 'Mujer espíritu',
+    blurb:
+      'Cantos ceremoniales de María Sabina traducidos al español por Álvaro Estrada musicalizados por Zindu Cano y Kevin García',
+  },
+  {
+    slug: 'tonati',
+    track: 'Tonati',
+    blurb: 'Poema de Natalio Hernandez musicalizado por Zindu Cano y Kevin García',
+  },
+  {
+    slug: 'cuando-muere-una-lengua',
+    track: 'Ampersan ft Rubén Albarrán - Cuando muere una lengua',
+    blurb: 'Poema de Miguel León Portilla musicalizado por Zindu Cano y Kevin García',
+  },
+  {
+    slug: 'baquine',
+    track: 'Baquiné',
+    blurb: 'Poema de Luis Palés Matos musicalizado por Zindu Cano y Kevin García',
+  },
+].map((s) => ({ ...s, album: bySlug[s.slug] }));
+
+const upcoming = (await getCollection('events')).filter((e) => e.data.date >= new Date());
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'MusicGroup',
+  name: 'Ampersan',
+  url: site.url,
+  genre: ['Folk', 'Música tradicional mexicana', 'Rock'],
+  foundingLocation: { '@type': 'Place', name: 'México' },
+  email: site.email,
+  telephone: site.phone,
+  sameAs: social.map((s) => s.url),
+};
+---
+
+<BaseLayout title={site.name} schema={schema}>
+  <section class="hero">
+    {
+      heroVideos.map((video, index) => (
+        <VideoEmbed
+          provider={video.provider}
+          id={video.id}
+          title={video.title}
+          thumb={`hero/${video.slug}`}
+          loading={index === 0 ? 'eager' : 'lazy'}
+          sizes="100vw"
+        />
+      ))
+    }
+  </section>
+
+  <section class="shows" aria-label="Próximos shows">
+    <SectionTitle title="Próximos" accent="Shows" />
+    {
+      upcoming.length > 0 ? (
+        <ul class="upcoming boxed">
+          {upcoming.map((event) => (
+            <li>
+              <a href={`/js_events/${event.slug}/`}>
+                <span class="upcoming__date">{event.data.dateLabel}</span>
+                <span class="upcoming__place">{event.data.location}</span>
+                <span class="upcoming__venue">{event.data.venue}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      ) : null
+    }
+  </section>
+
+  <section aria-label="6 Conejo">
+    <SectionTitle title="Ya está aquí" accent="6 Conejo" subtitle="Escucha los cuatro sencillos" />
+
+    <div class="singles">
+      {
+        singles.map(({ slug, track, blurb, album }) => (
+          <article class="single boxed">
+            <div class="single__cover">
+              <a href={`/js_albums/${slug}/`}>
+                <Picture
+                  name={album.data.cover}
+                  alt={`Portada de ${album.data.title}`}
+                  sizes="(max-width: 480px) 100vw, 45vw"
+                />
+              </a>
+            </div>
+
+            <div class="single__body">
+              <div class="single__track">
+                <span class="single__order">1.</span>
+                {track}
+              </div>
+              <AudioPlayer src={album.data.preview.audio} title={track} />
+              <p class="single__blurb">{blurb}</p>
+              {album.data.links.map((link) => (
+                <a class="btn" href={link.url} target="_blank" rel="noopener noreferrer">
+                  {link.text}
+                </a>
+              ))}
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="socials" aria-label="Redes sociales">
+    <SocialRow />
+  </section>
+</BaseLayout>
+
+<style>
+  .hero > :global(.embed) {
+    margin-bottom: 35px;
+  }
+
+  /*
+   * The theme tinted this band with a translucent navy overlay, which is why
+   * the "Próximos Shows" strip reads slightly cooler than the rest of the page.
+   */
+  .shows {
+    background-color: rgba(7, 16, 33, 0.4);
+  }
+
+  .singles {
+    margin: 60px 0 80px;
+  }
+
+  .single {
+    display: flex;
+    align-items: flex-start;
+  }
+
+  .single__cover {
+    flex: 0 0 45%;
+    padding-right: 15px;
+  }
+
+  .single__cover :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .single__body {
+    flex: 0 0 55%;
+    padding-left: 15px;
+  }
+
+  .single__track {
+    padding-left: 7px;
+    margin-bottom: 3px;
+    color: var(--text-bright);
+  }
+
+  .single__order {
+    margin-right: 6px;
+    color: var(--text);
+  }
+
+  .single__blurb {
+    padding: 10px 0;
+    margin: 0;
+  }
+
+  /* --------------------------------------------------- upcoming shows */
+
+  .upcoming {
+    list-style: none;
+    margin: 80px auto;
+    padding-left: 30px;
+    padding-right: 30px;
+  }
+
+  .upcoming li {
+    border-bottom: 1px solid #2b2b2b;
+  }
+
+  .upcoming a {
+    display: grid;
+    grid-template-columns: 20% 1fr 1fr;
+    gap: 16px;
+    padding: 20px 5px;
+    color: var(--text-bright);
+  }
+
+  .upcoming a:hover {
+    color: var(--vibrant);
+  }
+
+  .socials {
+    padding-bottom: 34px;
+  }
+
+  @media only screen and (max-width: 480px) {
+    .single {
+      display: block;
+    }
+
+    .single__cover,
+    .single__body {
+      padding: 0;
+    }
+
+    .single__body {
+      padding-top: 15px;
+    }
+
+    .singles {
+      margin: 40px 0 50px;
+    }
+
+    .upcoming a {
+      grid-template-columns: 1fr;
+      gap: 4px;
+      text-align: center;
+    }
+  }
+</style>

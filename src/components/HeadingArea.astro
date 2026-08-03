@@ -1,0 +1,143 @@
+---
+/**
+ * The page title bar: a cover photo with the title centred over it.
+ *
+ * The theme used three different heights, and getting them wrong throws every
+ * page below out of alignment, so they are named rather than passed as numbers:
+ *
+ *   page    140/50  — Bio, Contacto
+ *   listing 200/110 — Música, Videos, Fotos, Shows
+ *   detail  190/100 — album / video / show / gallery pages, whose taxonomy
+ *                     pills sit in the lower padding
+ */
+import { dimensions } from '../data/image-dimensions';
+
+interface Props {
+  title: string;
+  /** Key under /img, e.g. "heading/bio". Omit for a plain dark bar. */
+  image?: string;
+  variant?: 'page' | 'listing' | 'detail';
+  /** Taxonomy terms, e.g. ["new album", "official release"]. */
+  tags?: readonly string[];
+}
+
+const { title, image, variant = 'page', tags = [] } = Astro.props;
+
+const hasImage = image ? image in dimensions : false;
+const widths = hasImage
+  ? (dimensions as Record<string, { widths: readonly number[] }>)[image!].widths
+  : [];
+---
+
+<div class="heading-area">
+  {
+    hasImage && (
+      <>
+        <div
+          class="heading-area__bg"
+          style={`background-image:url('/img/${image}-${widths[0]}.webp')`}
+          data-hi={`/img/${image}-${widths[widths.length - 1]}.webp`}
+        />
+        <div class="heading-area__scrim" />
+      </>
+    )
+  }
+
+  <div class:list={['heading-area__inner', 'boxed', `heading-area__inner--${variant}`]}>
+    <h1>{title}</h1>
+  </div>
+
+  {
+    tags.length > 0 && (
+      <div class="heading-area__meta">
+        {tags.map((tag) => (
+          <span>{tag}</span>
+        ))}
+      </div>
+    )
+  }
+</div>
+
+<style>
+  .heading-area__inner--page {
+    padding-top: 140px;
+    padding-bottom: 50px;
+  }
+
+  .heading-area__inner--listing {
+    padding-top: 200px;
+    padding-bottom: 110px;
+  }
+
+  .heading-area__inner--detail {
+    padding-top: 190px;
+    padding-bottom: 100px;
+  }
+
+  /* Pinned inside the bar's lower padding, as the theme did. */
+  .heading-area__meta {
+    position: absolute;
+    bottom: 15px;
+    left: 50%;
+    transform: translateX(-50%);
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .heading-area__meta span {
+    display: inline-block;
+    margin: 0 2px;
+    padding: 4px 10px;
+    border: 1px solid #4e4e4e;
+    font-size: 11px;
+    line-height: 1.6;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--text-bright);
+  }
+
+  /*
+   * The theme darkened these photos with a translucent black layer so the
+   * white title stayed readable over a bright stage shot.
+   */
+  .heading-area__scrim {
+    position: absolute;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.45);
+  }
+
+  @media only screen and (max-width: 768px) {
+    .heading-area__inner--page {
+      padding-top: 100px;
+      padding-bottom: 30px;
+    }
+
+    .heading-area__inner--listing,
+    .heading-area__inner--detail {
+      padding-top: 150px;
+      padding-bottom: 80px;
+    }
+
+    .heading-area__meta {
+      white-space: normal;
+      width: 100%;
+      padding: 0 15px;
+    }
+  }
+</style>
+
+<script>
+  /*
+   * Load the small encode first, then swap in the wide one once it has
+   * decoded. Keeps the title bar from being the thing that delays first paint.
+   */
+  for (const el of document.querySelectorAll<HTMLElement>('.heading-area__bg[data-hi]')) {
+    const hi = el.dataset.hi;
+    if (!hi) continue;
+    const img = new Image();
+    img.onload = () => {
+      el.style.backgroundImage = `url('${hi}')`;
+    };
+    img.src = hi;
+  }
+</script>

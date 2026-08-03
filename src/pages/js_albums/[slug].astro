@@ -1,0 +1,162 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import HeadingArea from '../../components/HeadingArea.astro';
+import Picture from '../../components/Picture.astro';
+import AudioPlayer from '../../components/AudioPlayer.astro';
+import Icon from '../../components/Icon.astro';
+import Share from '../../components/Share.astro';
+import { getCollection, type CollectionEntry } from 'astro:content';
+import { site } from '../../data/site';
+
+export async function getStaticPaths() {
+  const albums = await getCollection('albums');
+  return albums.map((album) => ({ params: { slug: album.slug }, props: { album } }));
+}
+
+interface Props {
+  album: CollectionEntry<'albums'>;
+}
+
+const { album } = Astro.props;
+const { Content } = await album.render();
+const d = album.data;
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'MusicAlbum',
+  name: d.title,
+  byArtist: { '@type': 'MusicGroup', name: d.artist, url: site.url },
+  datePublished: d.date.toISOString().slice(0, 10),
+  image: new URL(`/img/${d.cover}-1200.webp`, site.url).href,
+  ...(d.producer && { producer: { '@type': 'Person', name: d.producer } }),
+  ...(d.links.length && { sameAs: d.links.map((l) => l.url) }),
+};
+---
+
+<BaseLayout
+  title={d.title}
+  description={`${d.title} — ${d.artist}. ${d.dateLabel}.`}
+  ogImage={`${d.cover}-1200`}
+  schema={schema}
+>
+  <HeadingArea title={d.title} variant="detail" tags={d.categories} />
+
+  <div class="boxed content-pad album">
+    <div class="album__left">
+      <Picture
+        name={d.cover}
+        alt={`Portada de ${d.title}`}
+        sizes="(max-width: 480px) 100vw, 40vw"
+        loading="eager"
+        fetchpriority="high"
+      />
+
+      <div class="entry">
+        <Icon name="calendar" />
+        <span>{d.dateLabel}</span>
+      </div>
+
+      <div class="entry">
+        <Icon name="music" />
+        <span>{d.artist}</span>
+      </div>
+
+      {
+        d.producer && (
+          <div class="entry">
+            <span class="entry__label">Producer:</span>
+            <span>{d.producer}</span>
+          </div>
+        )
+      }
+
+      <div class="small-pad">
+        {
+          d.links.map((link) => (
+            <a class="btn" href={link.url} target="_blank" rel="noopener noreferrer">
+              {link.text}
+            </a>
+          ))
+        }
+      </div>
+    </div>
+
+    <div class="album__right">
+      <div class="track">
+        <div class="track__name">
+          <span class="track__order">1.</span>{d.preview.name}
+        </div>
+        <AudioPlayer src={d.preview.audio} title={d.preview.name} />
+      </div>
+
+      <div class="prose">
+        <Content />
+      </div>
+
+      <Share path={`/js_albums/${album.slug}/`} title={`Ampersan — ${d.title}`} />
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .album {
+    display: flex;
+    align-items: flex-start;
+    padding-bottom: 40px;
+  }
+
+  .album__left {
+    flex: 0 0 40%;
+    padding-right: 15px;
+  }
+
+  .album__left :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin-bottom: 20px;
+  }
+
+  .album__right {
+    flex: 0 0 60%;
+    padding-left: 15px;
+  }
+
+  .track__name {
+    padding-left: 7px;
+    margin-bottom: 3px;
+    color: var(--text-bright);
+  }
+
+  .track__order {
+    margin-right: 6px;
+    color: var(--text);
+  }
+
+  .prose {
+    margin-top: 20px;
+  }
+
+  .prose :global(ol) {
+    padding-left: 20px;
+  }
+
+  .prose :global(li) {
+    margin: 2px 0;
+  }
+
+  @media only screen and (max-width: 768px) {
+    .album {
+      display: block;
+    }
+
+    .album__left,
+    .album__right {
+      padding: 0;
+    }
+
+    .album__right {
+      padding-top: 25px;
+    }
+  }
+</style>

@@ -1,0 +1,123 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import HeadingArea from '../components/HeadingArea.astro';
+import SocialRow from '../components/SocialRow.astro';
+import { site } from '../data/site';
+---
+
+<BaseLayout
+  title="Contacto"
+  description={`Contacta a Ampersan: ${site.email} · ${site.phone}`}
+  ogImage="heading/contact-1920"
+>
+  <HeadingArea title="Contacto" image="heading/contact" />
+
+  <div class="boxed content-pad columns">
+    <section class="col">
+      <h3 class="head">Escríbenos</h3>
+      <p>Hola, ponte en contacto con nosotros!</p>
+
+      <dl class="details">
+        <dt>Correo electrónico</dt>
+        <dd><a href={`mailto:${site.email}`}>{site.email}</a></dd>
+
+        <dt>Teléfono</dt>
+        <dd><a href={`tel:+${site.phoneDigits}`}>{site.phone}</a></dd>
+
+        <dt>WhatsApp</dt>
+        <dd>
+          <a href={`https://wa.me/${site.phoneDigits}`} target="_blank" rel="noopener noreferrer">
+            Enviar mensaje
+          </a>
+        </dd>
+      </dl>
+
+      <a class="btn" href={`mailto:${site.email}`}>Enviar correo</a>
+    </section>
+
+    <section class="col">
+      <h3 class="head">Nuestras Redes Sociales</h3>
+      <SocialRow class="contact-socials" />
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  /* Two flush 50% columns, the way the theme split .event_left / .event_right. */
+  .columns {
+    display: flex;
+    padding-bottom: 60px;
+  }
+
+  .col {
+    flex: 0 0 50%;
+  }
+
+  .col:first-child {
+    padding-right: 15px;
+  }
+
+  .col + .col {
+    padding-left: 15px;
+  }
+
+  .head {
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 300;
+    letter-spacing: 3px;
+    line-height: 1.8;
+    text-transform: uppercase;
+    color: var(--text-bright);
+    margin: 0 0 20px;
+  }
+
+  .details {
+    margin: 30px 0;
+  }
+
+  .details dt {
+    font-family: var(--font-display);
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--text-soft);
+    margin-top: 20px;
+  }
+
+  .details dd {
+    margin: 4px 0 0;
+    color: var(--text-bright);
+  }
+
+  .details a:hover {
+    color: var(--vibrant);
+  }
+
+  /*
+   * Left-aligned rather than centred here, and tighter: at 40px of padding a
+   * side the six icons wrap onto a second line inside a half-width column.
+   */
+  .col :global(.contact-socials) {
+    text-align: left;
+  }
+
+  .col :global(.contact-socials a) {
+    padding: 0 26px 0 0;
+  }
+
+  @media only screen and (max-width: 768px) {
+    .columns {
+      display: block;
+    }
+
+    .col:first-child,
+    .col + .col {
+      padding: 0;
+    }
+
+    .col + .col {
+      margin-top: 50px;
+    }
+  }
+</style>

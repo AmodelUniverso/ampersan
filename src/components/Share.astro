@@ -1,0 +1,54 @@
+---
+/**
+ * The "Share:" row from the theme. The original also linked Google+, which
+ * shut down in 2019; that button is gone and the rest keep working.
+ */
+import Icon from './Icon.astro';
+import { site } from '../data/site';
+
+interface Props {
+  /** Absolute path of the page being shared, e.g. "/js_albums/tonati/". */
+  path: string;
+  title: string;
+}
+
+const { path, title } = Astro.props;
+const url = encodeURIComponent(new URL(path, site.url).href);
+const text = encodeURIComponent(title);
+---
+
+<div class="share">
+  <span class="share__text">Share:</span>
+  <a
+    href={`https://twitter.com/intent/tweet?url=${url}&text=${text}`}
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-label="Compartir en X"
+  >
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path
+        d="M18.9 2.3h3.4l-7.4 8.4L23.6 22h-6.8l-5.3-7-6.1 7H2l7.9-9-8-10.7h6.9l4.8 6.4ZM17.7 20h1.9L7.4 4.2H5.4Z"
+      ></path>
+    </svg>
+  </a>
+  <a
+    href={`https://www.facebook.com/sharer/sharer.php?u=${url}`}
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-label="Compartir en Facebook"
+  >
+    <Icon name="facebook" size={18} />
+  </a>
+  <a
+    href={`https://api.whatsapp.com/send?text=${text}%20${url}`}
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-label="Compartir por WhatsApp"
+  >
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path
+        d="M12 2a10 10 0 0 0-8.6 15L2 22l5.2-1.4A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3.1.8.8-3-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.5.1-.6.8-.8 1-.3.1-.5 0a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3a.4.4 0 0 0 0-.4c0-.1-.5-1.4-.7-1.9s-.4-.4-.5-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4 5.2 5.2 0 0 0 3.2.7 2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3Z"
+      ></path>
+    </svg>
+  </a>
+</div>

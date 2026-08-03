@@ -1,0 +1,359 @@
+/*
+ * Design tokens lifted from the live WordPress site (theme "Lucille", colour
+ * scheme white_on_black) via getComputedStyle, so the rebuild matches it
+ * pixel for pixel rather than by eye.
+ */
+
+:root {
+  /* Colour */
+  --bg: #151515;              /* body */
+  --bg-header: #000000;       /* header bar */
+  --bg-footer: #131313;       /* footer widget overlay */
+  --vibrant: #e0004a;         /* theme accent */
+  --text: #7b7b7b;            /* body copy */
+  --text-bright: #dcdcdc;     /* headings, buttons, social icons */
+  --text-soft: #c5c5c5;       /* footer widget titles, "Share:" */
+  --text-dim: #5d5d5d;        /* share icons */
+  --menu: #ffe2e9;            /* header menu links + logo */
+  --menu-current: #ff5e5e;    /* current menu item */
+  --border: #9c9c9c;          /* button outlines */
+
+  /* Type */
+  --font-body: 'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-display: 'Oswald', var(--font-body);
+
+  /* Layout */
+  --boxed: 1200px;
+  --header-h: 90px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100%;
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 26px;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/*
+ * The theme paints a fixed, cover-sized photo behind everything at z-index
+ * -1000. Reproduced as a pseudo-element so it costs no extra DOM node.
+ */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1000;
+  background: url('/img/bg/dark-background.webp') center / cover no-repeat;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+  border: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  transition: color 0.3s ease;
+}
+
+a:hover {
+  color: var(--vibrant);
+}
+
+p {
+  margin: 14px 0;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-display);
+  font-weight: 300;
+  line-height: 1.8em;
+  letter-spacing: 1px;
+  margin: 0;
+}
+
+em {
+  font-style: italic;
+}
+
+strong {
+  font-weight: 700;
+}
+
+:focus-visible {
+  outline: 2px solid var(--vibrant);
+  outline-offset: 3px;
+}
+
+/* ---------------------------------------------------------------- layout */
+
+.boxed {
+  max-width: var(--boxed);
+  margin: 0 auto;
+  padding-left: 30px;
+  padding-right: 30px;
+}
+
+.content-pad {
+  padding-top: 20px;
+  padding-bottom: 20px;
+}
+
+/* --------------------------------------------------------- heading area */
+
+.heading-area {
+  position: relative;
+  overflow: hidden;
+}
+
+.heading-area__bg {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: 50% 50%;
+}
+
+.heading-area__inner {
+  position: relative;
+  text-align: center;
+  padding-top: 140px;
+  padding-bottom: 50px;
+}
+
+/* Listing pages ("Shows", "Música"…) and CPT detail pages sit lower. */
+.heading-area__inner--spaced {
+  padding-top: 200px;
+  padding-bottom: 110px;
+}
+
+.heading-area h1 {
+  font-family: var(--font-display);
+  font-size: 50px;
+  font-weight: 400;
+  line-height: 70px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--text-bright);
+}
+
+/* ------------------------------------------------------- section titles */
+
+.section-title {
+  margin: 80px 15px 60px;
+  text-align: center;
+}
+
+.section-title h2 {
+  font-family: var(--font-body);
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 40px;
+  letter-spacing: normal;
+  text-transform: uppercase;
+  color: var(--text-bright);
+  margin: 0;
+}
+
+.section-title h4 {
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 300;
+  line-height: 24px;
+  letter-spacing: 8px;
+  text-transform: uppercase;
+  color: var(--text-bright);
+  margin: 0;
+  padding: 5px 0;
+}
+
+.vibrant {
+  color: var(--vibrant);
+}
+
+/* -------------------------------------------------------------- buttons */
+
+.btn {
+  display: inline-block;
+  border: 1px solid var(--border);
+  padding: 0 13px;
+  margin: 0 2px 8px 0;
+  font-family: var(--font-display);
+  font-size: 10px;
+  font-weight: 400;
+  line-height: 30px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--text-bright);
+  background: none;
+  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+}
+
+.btn:hover {
+  background-color: var(--vibrant);
+  border-color: var(--vibrant);
+  color: #fff;
+}
+
+/* ---------------------------------------------------- meta entry (icon + text) */
+
+.entry {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.entry svg {
+  flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+  position: relative;
+  top: 2px;
+}
+
+.entry__label {
+  color: var(--text-bright);
+}
+
+.small-pad {
+  padding: 10px 0;
+}
+
+/* ---------------------------------------------------------------- share */
+
+.share {
+  margin: 30px 0 20px;
+}
+
+.share__text {
+  font-family: var(--font-display);
+  font-size: 14px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--text-soft);
+  margin-right: 20px;
+}
+
+.share a {
+  display: inline-block;
+  color: var(--text-dim);
+  margin-right: 20px;
+  vertical-align: middle;
+}
+
+.share a:hover {
+  color: var(--vibrant);
+}
+
+.share svg {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+  display: block;
+}
+
+/* --------------------------------------------------------- social row */
+
+.social-row {
+  text-align: center;
+}
+
+.social-row a {
+  display: inline-block;
+  padding: 0 40px;
+  line-height: 40px;
+  color: var(--text-bright);
+}
+
+.social-row a:hover {
+  color: var(--vibrant);
+}
+
+.social-row svg {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+  vertical-align: middle;
+}
+
+/* --------------------------------------------------------- media queries */
+
+@media only screen and (max-width: 768px) {
+  .boxed {
+    padding-left: 15px;
+    padding-right: 15px;
+  }
+
+  .heading-area__inner {
+    padding-top: 100px;
+    padding-bottom: 30px;
+  }
+
+  .heading-area__inner--spaced {
+    padding-top: 150px;
+    padding-bottom: 80px;
+  }
+
+  .heading-area h1 {
+    font-size: 40px;
+    line-height: 55px;
+  }
+
+  .content-pad {
+    padding-left: 15px;
+    padding-right: 15px;
+  }
+
+  .section-title {
+    margin: 50px 15px 40px;
+  }
+
+  .section-title h2 {
+    font-size: 24px;
+    line-height: 32px;
+  }
+
+  .social-row a {
+    padding: 0 20px;
+  }
+}
+
+@media only screen and (max-width: 480px) {
+  .section-title h4 {
+    letter-spacing: 5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,114 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import HeadingArea from '../components/HeadingArea.astro';
+import Picture from '../components/Picture.astro';
+import Icon from '../components/Icon.astro';
+import { videos } from '../data/videos';
+---
+
+<BaseLayout
+  title="Videos"
+  description="Videos de Ampersan: Dolorosa, Tonati, Mujer espíritu, Baquiné, MBM Sessions y más."
+  ogImage="videos/ampersan-dolorosa-6-conejo-960"
+>
+  <HeadingArea title="Videos" image="heading/videos" variant="listing" />
+
+  <div class="boxed content-pad">
+    <div class="grid">
+      {
+        videos.map((video) => (
+          <article class="item">
+            <a class="item__thumb" href={`/js_videos/${video.slug}/`} aria-label={video.title}>
+              <Picture
+                name={video.thumb}
+                alt={video.title}
+                sizes="(max-width: 480px) 100vw, 49vw"
+              />
+              <span class="item__play">
+                <Icon name="play" size={64} />
+              </span>
+            </a>
+            <a href={`/js_videos/${video.slug}/`}>
+              <h3>{video.title}</h3>
+            </a>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px 2%;
+    padding-top: 20px;
+    padding-bottom: 60px;
+  }
+
+  .item__thumb {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    line-height: 0;
+  }
+
+  .item__thumb :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    transition: opacity 0.3s ease;
+  }
+
+  .item__thumb:hover :global(img) {
+    opacity: 0.7;
+  }
+
+  .item__play {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: #fff;
+    line-height: 0;
+    pointer-events: none;
+  }
+
+  .item:hover .item__play {
+    color: var(--vibrant);
+  }
+
+  h3 {
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 400;
+    letter-spacing: 2px;
+    line-height: 1.6;
+    text-transform: uppercase;
+    color: var(--text-bright);
+    margin: 15px 0;
+    transition: color 0.3s ease;
+  }
+
+  a:hover h3 {
+    color: var(--vibrant);
+  }
+
+  @media only screen and (max-width: 480px) {
+    .grid {
+      grid-template-columns: 1fr;
+    }
+
+    .item__play :global(svg) {
+      width: 50px;
+      height: 50px;
+    }
+
+    h3 {
+      font-size: 16px;
+    }
+  }
+</style>

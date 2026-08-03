@@ -1,0 +1,52 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import HeadingArea from '../../components/HeadingArea.astro';
+import VideoEmbed from '../../components/VideoEmbed.astro';
+import Share from '../../components/Share.astro';
+import { videos, type Video } from '../../data/videos';
+import { site } from '../../data/site';
+
+export function getStaticPaths() {
+  return videos.map((video) => ({ params: { slug: video.slug }, props: { video } }));
+}
+
+interface Props {
+  video: Video;
+}
+
+const { video } = Astro.props;
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'VideoObject',
+  name: video.title,
+  thumbnailUrl: new URL(`/img/${video.thumb}-960.webp`, site.url).href,
+  embedUrl:
+    video.provider === 'youtube'
+      ? `https://www.youtube.com/embed/${video.id}`
+      : `https://player.vimeo.com/video/${video.id}`,
+  publisher: { '@type': 'MusicGroup', name: 'Ampersan', url: site.url },
+};
+---
+
+<BaseLayout
+  title={video.title}
+  description={`${video.title} — Ampersan.`}
+  ogImage={`${video.thumb}-960`}
+  schema={schema}
+>
+  <HeadingArea title={video.title} variant="detail" tags={video.categories} />
+
+  <div class="boxed content-pad">
+    <VideoEmbed
+      provider={video.provider}
+      id={video.id}
+      title={video.title}
+      thumb={video.thumb}
+      loading="eager"
+      sizes="(max-width: 1200px) 100vw, 1140px"
+    />
+
+    <Share path={`/js_videos/${video.slug}/`} title={`Ampersan — ${video.title}`} />
+  </div>
+</BaseLayout>

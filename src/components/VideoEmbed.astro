@@ -1,0 +1,119 @@
+---
+/**
+ * Click-to-load video facade.
+ *
+ * The old homepage mounted four YouTube iframes straight into the markup, so
+ * every visit pulled roughly 2 MB from Google's servers — and set cookies —
+ * before anyone pressed play. Here the poster frame is a local image and the
+ * iframe is only created on click, from youtube-nocookie.com.
+ */
+import Picture from './Picture.astro';
+
+interface Props {
+  provider: 'youtube' | 'vimeo';
+  id: string;
+  title: string;
+  /** Key under /img for the poster frame. */
+  thumb: string;
+  loading?: 'lazy' | 'eager';
+  sizes?: string;
+}
+
+const { provider, id, title, thumb, loading = 'lazy', sizes = '100vw' } = Astro.props;
+
+const src =
+  provider === 'youtube'
+    ? `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`
+    : `https://player.vimeo.com/video/${id}?autoplay=1&byline=0&title=0&portrait=0`;
+---
+
+<div class="embed" data-embed data-src={src} data-title={title}>
+  <Picture name={thumb} alt={title} sizes={sizes} loading={loading} class="embed__poster" />
+  <button type="button" class="embed__play" aria-label={`Reproducir: ${title}`}>
+    <svg viewBox="0 0 68 48" width="68" height="48" aria-hidden="true">
+      <path
+        class="embed__play-bg"
+        d="M66.5 7.7a8.6 8.6 0 0 0-6-6C55.3 0 34 0 34 0S12.7 0 7.5 1.6a8.6 8.6 0 0 0-6 6.1A89.6 89.6 0 0 0 0 24a89.6 89.6 0 0 0 1.5 16.3 8.6 8.6 0 0 0 6 6C12.7 48 34 48 34 48s21.3 0 26.5-1.6a8.6 8.6 0 0 0 6-6.1A89.6 89.6 0 0 0 68 24a89.6 89.6 0 0 0-1.5-16.3z"
+      ></path>
+      <path d="M45 24 27 14v20" fill="#fff"></path>
+    </svg>
+  </button>
+</div>
+
+<style>
+  .embed {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background-color: #000;
+    overflow: hidden;
+  }
+
+  .embed :global(picture),
+  .embed :global(iframe) {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .embed :global(.embed__poster) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .embed :global(iframe) {
+    border: 0;
+    position: absolute;
+    inset: 0;
+  }
+
+  .embed__play {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+
+  /*
+   * YouTube red, because these are the spots where the old site embedded a
+   * real YouTube iframe and visitors saw exactly this button.
+   */
+  .embed__play-bg {
+    fill: #f00;
+    fill-opacity: 0.9;
+    transition: fill 0.2s ease, fill-opacity 0.2s ease;
+  }
+
+  .embed__play:hover .embed__play-bg,
+  .embed__play:focus-visible .embed__play-bg {
+    fill: var(--vibrant);
+    fill-opacity: 1;
+  }
+</style>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('[data-embed]')) {
+    const button = root.querySelector<HTMLButtonElement>('.embed__play');
+    button?.addEventListener(
+      'click',
+      () => {
+        const iframe = document.createElement('iframe');
+        iframe.src = root.dataset.src ?? '';
+        iframe.title = root.dataset.title ?? '';
+        iframe.allow =
+          'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+        iframe.allowFullscreen = true;
+        root.replaceChildren(iframe);
+      },
+      { once: true },
+    );
+  }
+</script>

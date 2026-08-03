@@ -1,0 +1,37 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import HeadingArea from '../../components/HeadingArea.astro';
+import Gallery from '../../components/Gallery.astro';
+import Share from '../../components/Share.astro';
+import { getCollection, type CollectionEntry } from 'astro:content';
+
+export async function getStaticPaths() {
+  const galleries = await getCollection('photoAlbums');
+  return galleries.map((gallery) => ({ params: { slug: gallery.slug }, props: { gallery } }));
+}
+
+interface Props {
+  gallery: CollectionEntry<'photoAlbums'>;
+}
+
+const { gallery } = Astro.props;
+const { Content } = await gallery.render();
+const d = gallery.data;
+---
+
+<BaseLayout title={d.title} description={`Fotos de Ampersan — ${d.title}.`} ogImage={`${d.cover}-960`}>
+  <HeadingArea title={d.title} variant="detail" />
+
+  <div class="boxed content-pad intro">
+    <Content />
+    <Share path={`/js_photo_albums/${gallery.slug}/`} title={`Ampersan — ${d.title}`} />
+  </div>
+
+  <Gallery album={gallery.slug} count={d.photoCount} title={d.title} />
+</BaseLayout>
+
+<style>
+  .intro {
+    padding-bottom: 20px;
+  }
+</style>

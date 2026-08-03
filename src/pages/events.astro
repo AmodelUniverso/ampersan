@@ -1,0 +1,28 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import HeadingArea from '../components/HeadingArea.astro';
+import EventList from '../components/EventList.astro';
+import { getCollection } from 'astro:content';
+
+/*
+ * Upcoming shows only, exactly like the WordPress "events-upcoming" template.
+ * There are none scheduled right now, so this page renders just its title —
+ * the same as the live site. Past dates live at /past-events/.
+ */
+const now = new Date();
+const upcoming = (await getCollection('events'))
+  .filter((event) => event.data.date >= now)
+  .sort((a, b) => a.data.date.getTime() - b.data.date.getTime());
+---
+
+<BaseLayout
+  title="Shows"
+  description="Próximas presentaciones de Ampersan."
+  ogImage="heading/events-1920"
+>
+  <HeadingArea title="Shows" image="heading/events" variant="listing" />
+
+  <div class="boxed">
+    <EventList events={upcoming} />
+  </div>
+</BaseLayout>

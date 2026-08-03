@@ -1,0 +1,27 @@
+{
+  "name": "ampersan",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "images": "node scripts/build-images.mjs"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "3.2.1",
+    "@fontsource/open-sans": "^5.1.0",
+    "@fontsource/oswald": "^5.1.0",
+    "astro": "^4.16.18"
+  },
+  "devDependencies": {
+    "playwright": "^1.62.1",
+    "sharp": "^0.33.5",
+    "simple-icons": "^13.21.0"
+  },
+  "allowScripts": {
+    "sharp@0.33.5": true,
+    "esbuild@0.21.5": true
+  }
+}

@@ -1,0 +1,141 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import HeadingArea from '../components/HeadingArea.astro';
+import Picture from '../components/Picture.astro';
+import { getCollection } from 'astro:content';
+
+const albums = (await getCollection('albums')).sort((a, b) => a.data.order - b.data.order);
+---
+
+<BaseLayout
+  title="Música"
+  description="Discografía de Ampersan: 6 Conejo, 10 AÑOS, Autorreverse, Flor de Biznaga y los sencillos Mujer espíritu, Tonati, Cuando muere una lengua y Baquiné."
+  ogImage="covers/mujer-espiritu-1200"
+>
+  <HeadingArea title="Música" image="heading/discography" variant="listing" />
+
+  <div class="boxed content-pad">
+    <div class="grid">
+      {
+        albums.map((album) => (
+          <a class="card" href={`/js_albums/${album.slug}/`}>
+            <Picture
+              name={album.data.cover}
+              alt={`Portada de ${album.data.title}`}
+              sizes="(max-width: 480px) 100vw, (max-width: 979px) 50vw, 32vw"
+            />
+            <span class="card__overlay" />
+            <span class="card__title">{album.data.title}</span>
+            <span class="card__artist">{album.data.artist}</span>
+          </a>
+        ))
+      }
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    /* 2% of the row width, the gutter the theme used between three cards. */
+    gap: 20px 2%;
+    margin: 20px 0 60px;
+  }
+
+  .card {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    line-height: 0;
+  }
+
+  .card :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    object-fit: cover;
+  }
+
+  .card__overlay {
+    position: absolute;
+    inset: 0;
+    background-color: #000;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+
+  .card:hover .card__overlay,
+  .card:focus-visible .card__overlay {
+    opacity: 0.6;
+  }
+
+  .card__title,
+  .card__artist {
+    position: absolute;
+    left: 50%;
+    width: 90%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 300;
+    line-height: 36px;
+    color: var(--text-bright);
+    opacity: 0;
+    transition: opacity 0.4s ease, top 0.4s ease;
+  }
+
+  .card__title {
+    top: 30%;
+    text-transform: uppercase;
+    letter-spacing: 6px;
+  }
+
+  .card__artist {
+    top: 60%;
+    letter-spacing: 2px;
+  }
+
+  .card:hover .card__title,
+  .card:focus-visible .card__title {
+    top: 50%;
+    opacity: 1;
+    padding-bottom: 75px;
+  }
+
+  .card:hover .card__artist,
+  .card:focus-visible .card__artist {
+    top: 50%;
+    opacity: 1;
+  }
+
+  @media only screen and (max-width: 979px) {
+    .grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media only screen and (max-width: 480px) {
+    .grid {
+      grid-template-columns: 1fr;
+    }
+
+    /* Titles are only reachable by hover; show them always on touch. */
+    .card__overlay {
+      opacity: 0.45;
+    }
+
+    .card__title {
+      top: 50%;
+      opacity: 1;
+      padding-bottom: 75px;
+    }
+
+    .card__artist {
+      top: 50%;
+      opacity: 1;
+    }
+  }
+</style>

@@ -1,0 +1,215 @@
+---
+/**
+ * Replaces WordPress's mediaelement.js (~120 KB of JS + CSS, and a jQuery
+ * dependency) with a native <audio> element and a thin control strip. Keeps
+ * the theme's look: dark rail, vibrant-pink progress fill.
+ *
+ * The <audio> stays in the DOM with `preload="none"`, so nothing downloads
+ * until someone presses play — same as the original.
+ */
+
+interface Props {
+  src: string;
+  /** Track name, used for the accessible label. */
+  title: string;
+}
+
+const { src, title } = Astro.props;
+---
+
+<div class="player" data-player>
+  <audio preload="none" src={src}></audio>
+
+  <button type="button" class="player__toggle" aria-label={`Reproducir ${title}`}>
+    <svg class="icon-play" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M7 4.5 19.5 12 7 19.5Z"></path>
+    </svg>
+    <svg class="icon-pause" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" hidden>
+      <path d="M7 4.5h3.5v15H7ZM13.5 4.5H17v15h-3.5Z"></path>
+    </svg>
+  </button>
+
+  <div
+    class="player__rail"
+    role="slider"
+    tabindex="0"
+    aria-label={`Posición de ${title}`}
+    aria-valuemin="0"
+    aria-valuemax="100"
+    aria-valuenow="0"
+  >
+    <div class="player__buffer"></div>
+    <div class="player__fill"></div>
+  </div>
+
+  <span class="player__time"><span class="player__cur">00:00</span> / <span class="player__dur">00:00</span></span>
+</div>
+
+<style>
+  .player {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    height: 30px;
+    padding: 0 10px;
+    background-color: #222;
+    border-radius: 2px;
+  }
+
+  .player__toggle {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #fff;
+    cursor: pointer;
+  }
+
+  .player__toggle:hover {
+    color: var(--vibrant);
+  }
+
+  .player__rail {
+    position: relative;
+    flex: 1 1 auto;
+    height: 10px;
+    background-color: #333;
+    border-radius: 2px;
+    cursor: pointer;
+    overflow: hidden;
+  }
+
+  .player__buffer,
+  .player__fill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 0;
+    border-radius: 2px;
+  }
+
+  .player__buffer {
+    background-color: #3f3f3f;
+  }
+
+  .player__fill {
+    background-color: var(--vibrant);
+  }
+
+  .player__time {
+    flex: 0 0 auto;
+    font-family: var(--font-body);
+    font-size: 11px;
+    line-height: 1;
+    color: #ccc;
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media only screen and (max-width: 480px) {
+    .player {
+      gap: 8px;
+      padding: 0 8px;
+    }
+
+    .player__time {
+      font-size: 10px;
+    }
+  }
+</style>
+
+<script>
+  const clock = (seconds: number) => {
+    if (!Number.isFinite(seconds)) return '00:00';
+    const m = Math.floor(seconds / 60);
+    const s = Math.floor(seconds % 60);
+    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  };
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-player]')) {
+    const audio = root.querySelector('audio')!;
+    const toggle = root.querySelector<HTMLButtonElement>('.player__toggle')!;
+    const playIcon = root.querySelector<SVGElement>('.icon-play')!;
+    const pauseIcon = root.querySelector<SVGElement>('.icon-pause')!;
+    const rail = root.querySelector<HTMLElement>('.player__rail')!;
+    const fill = root.querySelector<HTMLElement>('.player__fill')!;
+    const buffer = root.querySelector<HTMLElement>('.player__buffer')!;
+    const cur = root.querySelector<HTMLElement>('.player__cur')!;
+    const dur = root.querySelector<HTMLElement>('.player__dur')!;
+
+    const paint = () => {
+      const pct = audio.duration ? (audio.currentTime / audio.duration) * 100 : 0;
+      fill.style.width = `${pct}%`;
+      rail.setAttribute('aria-valuenow', String(Math.round(pct)));
+      cur.textContent = clock(audio.currentTime);
+    };
+
+    toggle.addEventListener('click', () => {
+      if (audio.paused) {
+        // Only one track at a time, matching how the old player behaved.
+        for (const other of document.querySelectorAll('audio')) {
+          if (other !== audio) other.pause();
+        }
+        void audio.play();
+      } else {
+        audio.pause();
+      }
+    });
+
+    const setIcons = (playing: boolean) => {
+      playIcon.hidden = playing;
+      pauseIcon.hidden = !playing;
+      const label = toggle.getAttribute('aria-label') ?? '';
+      toggle.setAttribute(
+        'aria-label',
+        label.replace(/^(Reproducir|Pausar)/, playing ? 'Pausar' : 'Reproducir'),
+      );
+    };
+
+    audio.addEventListener('play', () => setIcons(true));
+    audio.addEventListener('pause', () => setIcons(false));
+    audio.addEventListener('ended', () => setIcons(false));
+    audio.addEventListener('timeupdate', paint);
+    audio.addEventListener('loadedmetadata', () => {
+      dur.textContent = clock(audio.duration);
+    });
+    audio.addEventListener('progress', () => {
+      if (audio.buffered.length && audio.duration) {
+        const end = audio.buffered.end(audio.buffered.length - 1);
+        buffer.style.width = `${(end / audio.duration) * 100}%`;
+      }
+    });
+
+    const seekTo = (clientX: number) => {
+      if (!audio.duration) return;
+      const box = rail.getBoundingClientRect();
+      const ratio = Math.min(Math.max((clientX - box.left) / box.width, 0), 1);
+      audio.currentTime = ratio * audio.duration;
+      paint();
+    };
+
+    rail.addEventListener('pointerdown', (event) => {
+      rail.setPointerCapture(event.pointerId);
+      seekTo(event.clientX);
+      const drag = (move: PointerEvent) => seekTo(move.clientX);
+      const stop = () => {
+        rail.removeEventListener('pointermove', drag);
+        rail.removeEventListener('pointerup', stop);
+      };
+      rail.addEventListener('pointermove', drag);
+      rail.addEventListener('pointerup', stop);
+    });
+
+    rail.addEventListener('keydown', (event) => {
+      const step = event.key === 'ArrowRight' ? 5 : event.key === 'ArrowLeft' ? -5 : 0;
+      if (!step || !audio.duration) return;
+      event.preventDefault();
+      audio.currentTime = Math.min(Math.max(audio.currentTime + step, 0), audio.duration);
+      paint();
+    });
+  }
+</script>

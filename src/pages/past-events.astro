@@ -1,0 +1,19 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import HeadingArea from '../components/HeadingArea.astro';
+import EventList from '../components/EventList.astro';
+import { getCollection } from 'astro:content';
+
+const now = new Date();
+const past = (await getCollection('events'))
+  .filter((event) => event.data.date < now)
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+---
+
+<BaseLayout title="Past Events" description="Presentaciones anteriores de Ampersan.">
+  <HeadingArea title="Past Events" variant="listing" />
+
+  <div class="boxed">
+    <EventList events={past} />
+  </div>
+</BaseLayout>

@@ -1,0 +1,154 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import HeadingArea from '../../components/HeadingArea.astro';
+import Picture from '../../components/Picture.astro';
+import Icon from '../../components/Icon.astro';
+import Share from '../../components/Share.astro';
+import { getCollection, type CollectionEntry } from 'astro:content';
+import { site } from '../../data/site';
+
+export async function getStaticPaths() {
+  const events = await getCollection('events');
+  return events.map((event) => ({ params: { slug: event.slug }, props: { event } }));
+}
+
+interface Props {
+  event: CollectionEntry<'events'>;
+}
+
+const { event } = Astro.props;
+const { Content } = await event.render();
+const d = event.data;
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'MusicEvent',
+  name: d.title,
+  startDate: d.date.toISOString().slice(0, 10),
+  eventStatus: 'https://schema.org/EventScheduled',
+  performer: { '@type': 'MusicGroup', name: 'Ampersan', url: site.url },
+  ...(d.venue || d.location
+    ? {
+        location: {
+          '@type': 'Place',
+          name: d.venue ?? d.location,
+          address: { '@type': 'PostalAddress', addressLocality: d.location },
+        },
+      }
+    : {}),
+  ...(d.ticketUrl && { offers: { '@type': 'Offer', url: d.ticketUrl } }),
+};
+---
+
+<BaseLayout
+  title={d.title}
+  description={[d.dateLabel, d.venue, d.location].filter(Boolean).join(' · ')}
+  ogImage={d.poster ? `${d.poster}-800` : undefined}
+  schema={schema}
+>
+  <HeadingArea title={d.title} variant="detail" />
+
+  <div class="boxed content-pad event">
+    <div class={d.poster ? 'event__left' : 'event__left event__left--full'}>
+      <div class="entry">
+        <Icon name="calendar" />
+        <span>{d.dateLabel}</span>
+      </div>
+
+      {
+        d.time && (
+          <div class="entry">
+            <Icon name="clock" />
+            <span>{d.time}</span>
+          </div>
+        )
+      }
+
+      {
+        d.location && (
+          <div class="entry">
+            <Icon name="map-marker" />
+            <span>{d.location}</span>
+          </div>
+        )
+      }
+
+      {
+        d.venue && (
+          <div class="entry">
+            <Icon name="map-pin" />
+            <span>{d.venue}</span>
+          </div>
+        )
+      }
+
+      <div class="small-pad">
+        {
+          d.ticketUrl && (
+            <a class="btn" href={d.ticketUrl} target="_blank" rel="noopener noreferrer">
+              {d.ticketText}
+            </a>
+          )
+        }
+
+        <div class="prose">
+          <Content />
+        </div>
+
+        <Share path={`/js_events/${event.slug}/`} title={`Ampersan — ${d.title}`} />
+      </div>
+    </div>
+
+    {
+      d.poster && (
+        <div class="event__right">
+          <Picture
+            name={d.poster}
+            alt={`Cartel: ${d.title}`}
+            sizes="(max-width: 480px) 100vw, 50vw"
+            loading="eager"
+          />
+        </div>
+      )
+    }
+  </div>
+</BaseLayout>
+
+<style>
+  .event {
+    display: flex;
+    align-items: flex-start;
+    padding-bottom: 60px;
+  }
+
+  .event__left {
+    flex: 0 0 50%;
+    padding-right: 15px;
+  }
+
+  .event__left--full {
+    flex: 1 1 100%;
+    padding-right: 0;
+  }
+
+  .event__right {
+    flex: 0 0 50%;
+  }
+
+  .event__right :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  @media only screen and (max-width: 768px) {
+    .event {
+      display: block;
+    }
+
+    .event__left {
+      padding-right: 0;
+      padding-bottom: 30px;
+    }
+  }
+</style>

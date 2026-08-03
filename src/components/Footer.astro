@@ -1,0 +1,113 @@
+---
+/**
+ * The four-column footer widget area. Only columns 2 and 3 ever held anything:
+ * the "Comunícate con nosotros" contact widget and a plain "Teléfono" text
+ * widget. Rebuilt as a two-column grid that keeps the same visual position.
+ */
+import { site } from '../data/site';
+---
+
+<footer id="footer-widgets">
+  <div class="inner">
+    <div class="col"></div>
+
+    <div class="col">
+      <h3 class="widget-title">Comunícate con nosotros</h3>
+      <ul>
+        <li>
+          <strong>Correo electrónico</strong>
+          <div><a href={`mailto:${site.email}`}>{site.email}</a></div>
+        </li>
+      </ul>
+    </div>
+
+    <div class="col">
+      <h3 class="widget-title">Teléfono</h3>
+      <div class="text-widget">
+        <a href={`tel:+${site.phoneDigits}`}>{site.phone}</a>
+      </div>
+    </div>
+
+    <div class="col"></div>
+  </div>
+</footer>
+
+<style>
+  #footer-widgets {
+    position: relative;
+    background-color: var(--bg-footer);
+  }
+
+  .inner {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    max-width: none;
+    padding: 0 30px;
+  }
+
+  .col {
+    padding: 0 20px 20px;
+  }
+
+  .widget-title {
+    font-family: var(--font-display);
+    font-size: 14px;
+    font-weight: 300;
+    line-height: 25px;
+    letter-spacing: 5px;
+    text-transform: uppercase;
+    color: var(--text-soft);
+    margin: 14px 0 25px;
+  }
+
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  li {
+    padding: 10px 0;
+    margin: 0 0 10px;
+  }
+
+  strong {
+    font-weight: 400;
+    color: var(--text);
+  }
+
+  a {
+    color: var(--text-bright);
+  }
+
+  a:hover {
+    color: var(--vibrant);
+  }
+
+  .text-widget {
+    line-height: 23px;
+    color: var(--text);
+  }
+
+  @media only screen and (max-width: 979px) {
+    .inner {
+      grid-template-columns: repeat(2, 1fr);
+      padding: 0 15px;
+    }
+  }
+
+  @media only screen and (max-width: 480px) {
+    .inner {
+      grid-template-columns: 1fr;
+    }
+
+    .col {
+      padding: 0 0 20px;
+    }
+
+    /* Drop the two empty spacer columns rather than leave blank rows. */
+    .col:empty {
+      display: none;
+    }
+  }
+</style>

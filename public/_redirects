@@ -1,0 +1,52 @@
+# Cloudflare Pages redirects.
+#
+# Every URL the WordPress site published is still served by a real page, so
+# nothing here rewrites content — this only cleans up the machinery WordPress
+# left behind and the theme's unused demo pages, all of which are still being
+# crawled and probed.
+
+# WordPress internals. /wp-login.php and /xmlrpc.php in particular take
+# constant credential-stuffing traffic; on a static site they simply don't exist.
+/wp-admin/*        /  301
+/wp-login.php      /  301
+/wp-content/*      /  301
+/wp-includes/*     /  301
+/wp-json/*         /  301
+/xmlrpc.php        /  301
+/wp-cron.php       /  301
+/wp-signup.php     /  301
+/wp-trackback.php  /  301
+/wp-comments-post.php  /  301
+
+# Feeds and discovery endpoints with nothing left to serve.
+/feed/             /  301
+/comments/feed/    /  301
+/rss/              /  301
+
+# Theme demo pages that shipped with Lucille and were never used.
+/shop/             /  301
+/cart/             /  301
+/checkout/         /  301
+/my-account/       /  301
+/sample-page/      /  301
+/sample-page-2/    /  301
+/sample-page-3/    /  301
+/blog/             /  301
+/blog-2/           /  301
+/blog-grid/        /  301
+/blog-standard/    /  301
+/main-page/        /  301
+/inicio/           /  301
+/la-empresa/       /  301
+/servicios/        /  301
+/portafolio/       /  301
+/preguntas-frecuentes/  /  301
+/comunicate-con-nosotros/  /contact/  301
+/music/            /discography/  301
+/all-events/       /events/  301
+
+# Taxonomy archives the theme generated for each custom post type.
+/album_category/*  /discography/  301
+/video_category/*  /videos/       301
+/photo_album_category/*  /galeria/  301
+/event_category/*  /events/       301

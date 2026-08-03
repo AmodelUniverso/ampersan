@@ -1,0 +1,54 @@
+---
+/**
+ * <picture> over the AVIF/WebP variants produced by scripts/build-images.mjs.
+ *
+ * `name` is the key in src/data/image-dimensions.ts (e.g. "covers/tonati").
+ * Width and height always come from that file, so every image reserves its
+ * space and nothing shifts while the page loads.
+ */
+import { dimensions } from '../data/image-dimensions';
+
+interface Props {
+  name: string;
+  alt: string;
+  sizes?: string;
+  loading?: 'lazy' | 'eager';
+  fetchpriority?: 'high' | 'low' | 'auto';
+  class?: string;
+}
+
+const {
+  name,
+  alt,
+  sizes = '100vw',
+  loading = 'lazy',
+  fetchpriority,
+  class: className,
+} = Astro.props;
+
+const entry = (dimensions as Record<string, { w: number; h: number; widths: readonly number[] }>)[name];
+
+if (!entry) {
+  throw new Error(
+    `No dimensions for image "${name}". Add it to scripts/build-images.mjs and re-run "npm run images".`,
+  );
+}
+
+const srcset = (ext: string) => entry.widths.map((w) => `/img/${name}-${w}.${ext} ${w}w`).join(', ');
+const fallback = `/img/${name}-${entry.widths[entry.widths.length - 1]}.webp`;
+---
+
+<picture>
+  <source type="image/avif" srcset={srcset('avif')} sizes={sizes} />
+  <source type="image/webp" srcset={srcset('webp')} sizes={sizes} />
+  <img
+    src={fallback}
+    alt={alt}
+    width={entry.w}
+    height={entry.h}
+    loading={loading}
+    fetchpriority={fetchpriority}
+    decoding="async"
+    class={className}
+  />
+</picture>

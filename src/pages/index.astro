@@ -80,10 +80,10 @@ const schema = {
     }
   </section>
 
-  <section class="shows" aria-label="Próximos shows">
-    <SectionTitle title="Próximos" accent="Shows" />
-    {
-      upcoming.length > 0 ? (
+  {
+    upcoming.length > 0 && (
+      <section class="shows" aria-label="Próximos shows">
+        <SectionTitle title="Próximos" accent="Shows" />
         <ul class="upcoming boxed">
           {upcoming.map((event) => (
             <li>
@@ -95,12 +95,12 @@ const schema = {
             </li>
           ))}
         </ul>
-      ) : null
-    }
-  </section>
+      </section>
+    )
+  }
 
   <section aria-label="6 Conejo">
-    <SectionTitle title="Ya está aquí" accent="6 Conejo" subtitle="Escucha los cuatro sencillos" />
+    <SectionTitle title="6" accent="Conejo" />
 
     <div class="singles">
       {
